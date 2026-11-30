@@ -78,6 +78,19 @@ export const SONGS = Object.freeze([
     ],
   },
   {
+    id: 'bruderjakob',
+    name: 'Bruder Jakob',
+    bpm: 70,
+    originalBpm: 100,
+    // "Ding dang dong" goes down to G3 in the original – below the keys, so the upper G is used here.
+    notes: [
+      [C, 1], [D, 1], [E, 1], [C, 1], [C, 1], [D, 1], [E, 1], [C, 1],
+      [E, 1], [F, 1], [G, 2], [E, 1], [F, 1], [G, 2],
+      [G, 0.5], [A, 0.5], [G, 0.5], [F, 0.5], [E, 1], [C, 1], [G, 0.5], [A, 0.5], [G, 0.5], [F, 0.5], [E, 1], [C, 1],
+      [C, 1], [G, 1], [C, 2], [C, 1], [G, 1], [C, 2],
+    ],
+  },
+  {
     id: 'wiegenlied',
     name: 'Wiegenlied (Brahms)',
     // Beats here count eighth notes: 132 eighths/min = a calm lullaby at 66 quarters/min.

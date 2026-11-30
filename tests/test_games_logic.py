@@ -28,7 +28,7 @@ def test_piano_keys_and_songs(js):
     assert p["keys"] == [60, 62, 64, 65, 67, 69, 71, 72]
     assert p["keyNames"] == ["C", "D", "E", "F", "G", "A", "H", "C"]
     assert p["hitWindowMs"] == 350 and p["travelMs"] > 1000
-    assert len({s["id"] for s in songs}) == 5
+    assert len({s["id"] for s in songs}) == len(songs) >= 6
     for s in songs:
         assert s["name"] and 40 <= s["bpm"] <= 90, s["id"]
         assert 90 <= s["originalBpm"] <= 140 and s["bpm"] < s["originalBpm"] * 0.75, s["id"]
