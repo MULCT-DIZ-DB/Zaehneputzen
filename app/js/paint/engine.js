@@ -182,8 +182,10 @@ export function spray(buf, cx, cy, r, ryb, rng, dots = PAINT.sprayDots) {
 }
 
 /**
- * Fills the area around a point up to the lines (`mask` = 1 on lines), and a few pixels
- * under the lines so no white gaps remain.
+ * Paint bucket: fills the connected area of the same colour as the tapped spot (like a paint program).
+ * Borders are the lines of the colouring picture (`mask` = 1) and any differently painted pixels, so it
+ * also works on the free sheet. Afterwards a few pixels under the lines and the soft edges of strokes
+ * are covered too, so no white gaps remain.
  * @param {PaintBuffer} buf Picture.
  * @param {Uint8Array} mask Line pixels (1) of the colouring picture.
  * @param {number} sx Start x.
@@ -200,6 +202,11 @@ export function floodFill(buf, mask, sx, sy, ryb) {
   const stack = [y0 * w + x0];
   seen[y0 * w + x0] = 1;
   const white = ryb.every((v) => v === 0);
+  const s = y0 * w + x0;
+  const tol = PAINT.fillTolerance;
+  /** Same colour as the start pixel (coverage and pigments within the tolerance). @param {number} j @returns {boolean} */
+  const same = (j) => Math.abs(buf.cov[j] - buf.cov[s]) <= tol && Math.abs(buf.pig[j * 3] - buf.pig[s * 3]) <= tol
+    && Math.abs(buf.pig[j * 3 + 1] - buf.pig[s * 3 + 1]) <= tol && Math.abs(buf.pig[j * 3 + 2] - buf.pig[s * 3 + 2]) <= tol;
   const rect = { x0, y0, x1: x0, y1: y0 };
   /** @type {number[]} */ const region = [];
   while (stack.length) {
@@ -211,27 +218,31 @@ export function floodFill(buf, mask, sx, sy, ryb) {
     rect.y0 = Math.min(rect.y0, y); rect.y1 = Math.max(rect.y1, y);
     const next = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1];
     next.forEach((j) => {
-      if (j >= 0 && !seen[j] && !mask[j]) { seen[j] = 1; stack.push(j); }
+      if (j >= 0 && !seen[j] && !mask[j] && same(j)) { seen[j] = 1; stack.push(j); }
     });
   }
   region.forEach((i) => paintPixel(buf, i, ryb, white, 1));
-  growUnderLines(buf, mask, region, ryb, white);
+  growUnderLines(buf, mask, region, ryb, white, seen);
   const g = PAINT.fillUnderLine;
   return { x0: Math.max(0, rect.x0 - g), y0: Math.max(0, rect.y0 - g), x1: Math.min(w - 1, rect.x1 + g), y1: Math.min(h - 1, rect.y1 + g) };
 }
 
 /**
- * Paints line pixels next to a filled region (up to PAINT.fillUnderLine away), hidden under the lines.
+ * Paints pixels next to a filled region (up to PAINT.fillUnderLine away) that are under a line or on the
+ * soft edge of a painted stroke, so no white seam stays between the fill and its border.
  * @param {PaintBuffer} buf Picture.
  * @param {Uint8Array} mask Line pixels.
  * @param {number[]} region Filled pixel indices.
  * @param {number[]} ryb Pigments.
  * @param {boolean} white White paint.
+ * @param {Uint8Array} filled Pixels of the filled region (1).
  * @returns {void}
  */
-function growUnderLines(buf, mask, region, ryb, white) {
+function growUnderLines(buf, mask, region, ryb, white, filled) {
   const { w, h } = buf;
-  const done = new Uint8Array(w * h);
+  const done = filled.slice();
+  /** Line pixel or soft stroke edge. @param {number} j @returns {boolean} */
+  const border = (j) => mask[j] === 1 || (buf.cov[j] > 0 && buf.cov[j] < PAINT.fillEdgeCoverage);
   let frontier = region;
   for (let step = 0; step < PAINT.fillUnderLine; step += 1) {
     /** @type {number[]} */ const next = [];
@@ -239,7 +250,7 @@ function growUnderLines(buf, mask, region, ryb, white) {
       const x = i % w;
       const y = (i - x) / w;
       [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1].forEach((j) => {
-        if (j >= 0 && mask[j] && !done[j]) { done[j] = 1; paintPixel(buf, j, ryb, white, 1); next.push(j); }
+        if (j >= 0 && !done[j] && border(j)) { done[j] = 1; paintPixel(buf, j, ryb, white, 1); next.push(j); }
       });
     });
     frontier = next;

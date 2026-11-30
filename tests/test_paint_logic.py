@@ -151,3 +151,36 @@ def test_render_converts_buffer_to_pixels(js):
     red, empty = res
     assert red[3] == 255 and red[0] > 180 and red[1] < 100
     assert empty[3] == 0, "unpainted paper stays transparent"
+
+
+def test_bucket_stops_at_painted_edges(js):
+    """Free painting: a closed red ring, filled green inside – the fill must stop at the ring (no template lines)."""
+    res = run(js, """
+        const b = buf(60, 60), noLines = new Uint8Array(60 * 60), GREEN = [0, 1, 1];
+        for (let a = 0; a < 360; a += 3) {
+            const t = a * Math.PI / 180;
+            P.applyDab(b, 30 + Math.cos(t) * 15, 30 + Math.sin(t) * 15, 2.5, RED, { hard: true });
+        }
+        P.floodFill(b, noLines, 30, 30, GREEN);
+        const inside = px(b, 30, 30), ring = px(b, 45, 30), outside = px(b, 3, 3);
+        P.floodFill(b, noLines, 3, 3, BLUE);      // now fill the outside
+        return [inside, ring, outside, px(b, 3, 3), px(b, 30, 30)];
+    """)
+    inside, ring, outside_before, outside_after, inside_after = res
+    assert inside["cov"] == 255 and inside["pig"] == [0, 255, 255], "inside is green"
+    assert ring["pig"][0] == 255 and ring["pig"][1] == 0 and ring["pig"][2] == 0, "the ring itself stays red"
+    assert outside_before["cov"] == 0, "outside the ring stays white"
+    assert outside_after["pig"] == [0, 0, 255] and inside_after["pig"] == [0, 255, 255], "second fill only outside"
+
+
+def test_bucket_refills_a_painted_area(js):
+    """Filling a painted area replaces that colour area only (like a paint program)."""
+    res = run(js, """
+        const b = buf(40, 30), noLines = new Uint8Array(40 * 30);
+        for (let x = 0; x < 20; x++) for (let y = 0; y < 30; y++) P.applyDab(b, x, y, 1, BLUE, { hard: true });
+        P.floodFill(b, noLines, 5, 15, YELLOW);
+        return [px(b, 5, 15), px(b, 35, 15)];
+    """)
+    left, right = res
+    assert left["cov"] == 255 and left["pig"][1] == 255, "the blue area got yellow (mixed like paint)"
+    assert right["cov"] == 0, "the white part stays white"

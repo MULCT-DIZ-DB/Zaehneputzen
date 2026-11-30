@@ -214,6 +214,10 @@ export const PAINT = Object.freeze({
   brushCore: 0.5,
   sprayDots: 14,
   sprayDotRadius: 1.6,
+  /** Paint bucket: pixels whose coverage/pigments differ by at most this (0…255) count as the same colour. */
+  fillTolerance: 40,
+  /** Stroke edge pixels with less coverage than this are covered by a neighbouring fill (no white seam). */
+  fillEdgeCoverage: 230,
   /** Fill reaches this many pixels under the lines, so no white gaps stay at the edges. */
   fillUnderLine: 3,
   /** Pixels with more line-art opacity than this are borders for the paint bucket. */
