@@ -68,6 +68,62 @@ export const SONGS = Object.freeze([
       [F, 1], [F, 1], [E, 1], [E, 1], [D, 1], [D, 1], [C, 2],
     ],
   },
+  // Christmas songs below: traditional/public-domain melodies, transposed to C major so they fit the
+  // 8 white keys (reference transcriptions: de.wikibooks.org „Liederbuch“). Rests are added to the note before.
+  {
+    id: 'allejahre',
+    emoji: '👼',
+    name: 'Alle Jahre wieder',
+    bpm: 70,
+    originalBpm: 120,
+    notes: [
+      [G, 1.5], [A, 0.5], [G, 1], [F, 1], [E, 2], [D, 2],
+      [C, 1], [D, 0.5], [E, 0.5], [F, 1], [E, 1], [D, 4],
+      [E, 1], [G, 1], [A, 1], [G, 1], [C2, 2], [H, 1], [A, 1],
+      [G, 1], [F, 0.5], [E, 0.5], [F, 1], [G, 1], [E, 3],
+    ],
+  },
+  {
+    id: 'frohundmunter',
+    emoji: '🍬',
+    name: 'Lasst uns froh und munter sein',
+    bpm: 80,
+    originalBpm: 140,
+    notes: [
+      [G, 1], [G, 1], [G, 0.5], [A, 0.5], [G, 0.5], [F, 0.5], [E, 1], [E, 1], [E, 2],
+      [F, 1], [F, 1], [F, 0.5], [G, 0.5], [F, 0.5], [E, 0.5], [D, 1], [D, 1], [D, 2],
+      [C, 1], [D, 1], [E, 1], [F, 1], [G, 0.5], [A, 0.5], [G, 0.5], [A, 0.5], [G, 2],
+      [C2, 1], [G, 1], [G, 0.5], [A, 0.5], [G, 0.5], [F, 0.5], [E, 1], [D, 1], [G, 2],
+      [C2, 1], [G, 1], [G, 0.5], [A, 0.5], [G, 0.5], [F, 0.5], [E, 1], [D, 1], [C, 2],
+    ],
+  },
+  {
+    id: 'schneefloeckchen',
+    emoji: '❄️',
+    name: 'Schneeflöckchen, Weißröckchen',
+    bpm: 80,
+    originalBpm: 140,
+    notes: [
+      [E, 0.5], [F, 0.5], [G, 1], [G, 1], [A, 1], [D, 1], [D, 1], [D, 0.5], [E, 0.5],
+      [F, 1], [F, 1], [G, 1], [E, 2],
+      [E, 0.5], [F, 0.5], [G, 1], [G, 1], [C2, 1], [H, 1], [A, 1], [G, 0.5], [F, 0.5],
+      [E, 1], [F, 1], [D, 1], [C, 2],
+    ],
+  },
+  {
+    id: 'weihnachtsbaum',
+    emoji: '🎄',
+    name: 'Am Weihnachtsbaum die Lichter brennen',
+    bpm: 66,
+    originalBpm: 100,
+    notes: [
+      [C, 0.5], [C, 0.5], [E, 0.5],
+      [G, 1], [E, 0.5], [G, 0.5], [C2, 0.5], [A, 0.5], [G, 1], [E, 0.5], [G, 0.5], [A, 0.5], [G, 0.5],
+      [F, 1], [D, 1], [G, 0.5], [G, 0.5], [E, 1.5], [E, 0.5], [E, 0.5], [G, 0.5],
+      [F, 1], [D, 0.5], [F, 0.5], [F, 0.5], [A, 0.5], [G, 1], [E, 0.5], [E, 0.5], [E, 0.5], [G, 0.5],
+      [F, 1], [D, 1], [G, 0.5], [G, 0.5], [E, 2],
+    ],
+  },
   {
     id: 'haenschen',
     emoji: '🎒',
