@@ -3,7 +3,7 @@
  * App entry: loads the state, builds all screens and switches between them.
  * @module app
  */
-import { loadState, saveState } from './storage.js';
+import { createFamily } from './family.js';
 import { requestPersistentStorage } from './backup.js';
 import { blockPinchZoom } from './nozoom.js';
 import { buildIconSprite } from './art.js';
@@ -12,6 +12,7 @@ import { Music } from './music.js';
 import { ScreenKeeper } from './wakelock.js';
 import { createPlayBadge } from './screens/playbadge.js';
 import { createStartScreen } from './screens/start.js';
+import { createProfilesScreen } from './screens/profiles.js';
 import { createCountdownScreen } from './screens/countdown.js';
 import { createBrushScreen } from './screens/brush.js';
 import { createRewardScreen } from './screens/reward.js';
@@ -32,7 +33,7 @@ const FAST_PARAM = 'schnell';
 
 /** Screen factories in display order. */
 const FACTORIES = [
-  createStartScreen, createCountdownScreen, createBrushScreen, createRewardScreen,
+  createStartScreen, createProfilesScreen, createCountdownScreen, createBrushScreen, createRewardScreen,
   createAlbumScreen, createDressScreen, createCalendarScreen, createBackgroundsScreen, createParentsScreen,
   createGamesScreen, createDanceGameScreen, createPianoGameScreen, createSugarGameScreen,
   createPaintMenuScreen, createPaintScreen,
@@ -57,28 +58,28 @@ function boot() {
   const root = document.getElementById('app');
   if (!root) return;
   const fast = new URLSearchParams(location.search).has(FAST_PARAM);
-  let state = loadState();
+  const family = createFamily();
   const devStorage = devStore();
   /** Developer mode: entered once, then on for DEV.maxActiveMs (1 hour), also across app restarts. @returns {boolean} */
   const devMode = () => devModeActive(devStorage, Date.now());
   const music = new Music();
-  music.configure(state.settings);
+  music.configure(family.state().settings);
   /** @type {Map<string, import('./screens/base.js').Screen>} */
   const screens = new Map();
   /** @type {import('./screens/base.js').Screen|null} */
   let current = null;
 
-  const getState = () => (devMode() ? unlockAll(state) : state);
+  const getState = () => (devMode() ? unlockAll(family.state()) : family.state());
   const badge = createPlayBadge(getState, devMode);
 
   /** @type {import('./screens/base.js').AppContext} */
   const ctx = {
     getState,
     setState: (next) => {
-      state = devMode() ? persistable(state, next) : next;
-      saveState(state);
+      family.save(devMode() ? persistable(family.state(), next) : next);
     },
-    getSavedState: () => state,
+    getSavedState: () => family.state(),
+    family,
     isDevMode: devMode,
     setDevMode: (on) => { saveDevMode(devStorage, on, Date.now()); },
     show: (name, data) => {
@@ -104,7 +105,7 @@ function boot() {
     screens.set(screen.name, screen);
     root.append(screen.el);
   });
-  ctx.show('start');
+  ctx.show(family.ids().length > 1 ? 'profiles' : 'start');
   registerServiceWorker(fast);
   requestPersistentStorage();
   blockPinchZoom();

@@ -128,7 +128,7 @@ export function createDanceGameScreen(ctx) {
     enter() {
       const state = ctx.getState();
       clear(stage);
-      dancer = drawDancer({ wearing: state.wearing, sequinStates: sequinStatesOf(state), cls: 'game-dancer' });
+      dancer = drawDancer({ wearing: state.wearing, sequinStates: sequinStatesOf(state), cls: 'game-dancer', character: state.character });
       stage.append(dancer);
       length = DANCE_GAME.startLength;
       kit.startGuard();

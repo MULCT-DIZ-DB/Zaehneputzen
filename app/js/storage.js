@@ -6,8 +6,9 @@
  */
 import {
   STORAGE_KEY, SCHEMA_VERSION, MAX_NAME_LENGTH, DEFAULT_SETTINGS, TIMER, BRUSH_PLANS, PIANO, AUDIO_MODES, STICKERS, OUTFITS, MOVES, OUTFIT_SLOTS,
-  BACKGROUNDS, GAMES,
+  BACKGROUNDS, GAMES, CHARACTERS, AVATARS,
 } from './config.js';
+import { fitsCharacter } from './outfits.js';
 
 /**
  * @typedef {{totalSec: number, brushPlan: string, music: boolean, volume: number, playMinutes: number, pianoTempo: string, audioMode: string}} Settings
@@ -15,6 +16,8 @@ import {
  * @typedef {Object} State
  * @property {number} schema
  * @property {string} name
+ * @property {string} character Character id (`CHARACTERS`): ballerina or boy dancer.
+ * @property {string} avatar Profile picture (emoji from `AVATARS`).
  * @property {number} sessions Number of rewarded brushing sessions.
  * @property {string[]} stickers
  * @property {string[]} outfits
@@ -44,6 +47,8 @@ export function defaultState() {
   return {
     schema: SCHEMA_VERSION,
     name: '',
+    character: CHARACTERS[0].id,
+    avatar: AVATARS[0],
     sessions: 0,
     stickers: [],
     outfits: [],
@@ -179,17 +184,18 @@ function cleanCalendar(raw) {
 }
 
 /**
- * Keeps at most one worn outfit per slot, only owned ones.
+ * Keeps at most one worn outfit per slot, only owned ones that fit the character.
  * @param {unknown} raw Raw list.
  * @param {string[]} owned Owned outfit ids.
+ * @param {string} character Character id.
  * @returns {string[]}
  */
-function cleanWearing(raw, owned) {
+export function cleanWearing(raw, owned, character) {
   const ids = cleanIds(raw, OUTFITS).filter((id) => owned.includes(id));
   const bySlot = new Map();
   ids.forEach((id) => {
     const item = OUTFITS.find((o) => o.id === id);
-    if (item && OUTFIT_SLOTS.includes(item.slot)) bySlot.set(item.slot, id);
+    if (item && OUTFIT_SLOTS.includes(item.slot) && fitsCharacter(item, character)) bySlot.set(item.slot, id);
   });
   return [...bySlot.values()];
 }
@@ -201,6 +207,7 @@ function cleanWearing(raw, owned) {
  */
 export function validateState(raw) {
   const r = isObject(raw) ? raw : {};
+  const character = typeof r.character === 'string' && CHARACTERS.some((c) => c.id === r.character) ? r.character : CHARACTERS[0].id;
   const outfits = cleanIds(r.outfits, OUTFITS);
   const moves = cleanIds(r.moves, MOVES);
   if (!moves.includes(MOVES[0].id)) moves.unshift(MOVES[0].id);
@@ -217,11 +224,13 @@ export function validateState(raw) {
   return {
     schema: SCHEMA_VERSION,
     name: typeof r.name === 'string' ? r.name.slice(0, MAX_NAME_LENGTH) : '',
+    character,
+    avatar: typeof r.avatar === 'string' && AVATARS.includes(r.avatar) ? r.avatar : AVATARS[0],
     sessions: Number.isInteger(r.sessions) && Number(r.sessions) >= 0 ? Number(r.sessions) : 0,
     stickers: cleanIds(r.stickers, STICKERS),
     outfits,
     moves,
-    wearing: cleanWearing(r.wearing, outfits),
+    wearing: cleanWearing(r.wearing, outfits, character),
     sequins,
     calendar: cleanCalendar(r.calendar),
     backgrounds,
@@ -246,11 +255,12 @@ export function migrate(raw) {
 /**
  * Loads the saved state.
  * @param {KeyValueStore} [store] Storage to read from (default: browser storage).
+ * @param {string} [key] Storage key (default: the first child's key).
  * @returns {State}
  */
-export function loadState(store = browserStorage()) {
+export function loadState(store = browserStorage(), key = STORAGE_KEY) {
   try {
-    const text = store.getItem(STORAGE_KEY);
+    const text = store.getItem(key);
     if (!text) return defaultState();
     return migrate(JSON.parse(text));
   } catch {
@@ -262,11 +272,12 @@ export function loadState(store = browserStorage()) {
  * Saves the state.
  * @param {State} state State to save.
  * @param {KeyValueStore} [store] Storage to write to (default: browser storage).
+ * @param {string} [key] Storage key (default: the first child's key).
  * @returns {boolean} False if saving failed.
  */
-export function saveState(state, store = browserStorage()) {
+export function saveState(state, store = browserStorage(), key = STORAGE_KEY) {
   try {
-    store.setItem(STORAGE_KEY, JSON.stringify(state));
+    store.setItem(key, JSON.stringify(state));
     return true;
   } catch {
     return false;
@@ -276,11 +287,12 @@ export function saveState(state, store = browserStorage()) {
 /**
  * Deletes all saved progress.
  * @param {KeyValueStore} [store] Storage to clear.
+ * @param {string} [key] Storage key (default: the first child's key).
  * @returns {void}
  */
-export function resetState(store = browserStorage()) {
+export function resetState(store = browserStorage(), key = STORAGE_KEY) {
   try {
-    store.removeItem(STORAGE_KEY);
+    store.removeItem(key);
   } catch {
     /* nothing to do – storage unavailable */
   }

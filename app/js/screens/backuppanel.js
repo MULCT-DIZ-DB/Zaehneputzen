@@ -19,21 +19,22 @@ export async function applyBackupFile(ctx, file) {
   if (!result.ok) return 'bad';
   if (!window.confirm(TEXT.importConfirm)) return 'cancelled';
   ctx.setDevMode(false);
-  ctx.setState(result.state);
-  ctx.music.configure(result.state.settings);
-  recordBackup(result.state);
+  ctx.family.replaceAll(result.states, result.active);
+  ctx.music.configure(ctx.getState().settings);
+  recordBackup({ sessions: ctx.family.totalSessions() });
   return 'ok';
 }
 
 /**
- * Saves a backup of the real progress and remembers it when the user did not cancel.
+ * Saves a backup of every child's real progress and remembers it when the user did not cancel.
  * @param {import('./base.js').AppContext} ctx App context.
  * @returns {Promise<boolean>} True if the backup was handed over.
  */
 export async function saveBackup(ctx) {
-  const state = ctx.getSavedState();
-  const delivered = await deliverBackup(state);
-  if (delivered) recordBackup(state);
+  const ids = ctx.family.ids();
+  const states = ctx.family.children().map((c) => c.state);
+  const delivered = await deliverBackup(states, ids.indexOf(ctx.family.activeId()));
+  if (delivered) recordBackup({ sessions: ctx.family.totalSessions() });
   return delivered;
 }
 

@@ -4,7 +4,8 @@
  * All functions are pure and return new objects (input state is not changed).
  * @module rewards
  */
-import { REWARDS, STICKERS, OUTFITS, MOVES, BACKGROUNDS } from './config.js';
+import { REWARDS, STICKERS, MOVES, BACKGROUNDS } from './config.js';
+import { outfitsFor } from './outfits.js';
 
 /** @typedef {import('./storage.js').State} State */
 /** @typedef {'morgens'|'abends'} Slot */
@@ -100,11 +101,12 @@ export function pickSticker(owned, rng) {
  * Next outfit in unlock order if the session count hits the rhythm.
  * @param {string[]} owned Owned outfit ids.
  * @param {number} sessions Session count including the current one.
+ * @param {string} character Character id (each character has its own catalogue).
  * @returns {string|null}
  */
-function nextOutfit(owned, sessions) {
+function nextOutfit(owned, sessions, character) {
   if (sessions % REWARDS.outfitEverySessions !== 0) return null;
-  const item = OUTFITS.find((o) => !owned.includes(o.id));
+  const item = outfitsFor(character).find((o) => !owned.includes(o.id));
   return item ? item.id : null;
 }
 
@@ -149,7 +151,7 @@ export function completeSession(state, { date, completed, rng }) {
   const calendar = { ...state.calendar, [key]: { ...previous, [slot]: true } };
   const sessions = state.sessions + 1;
   const sticker = pickSticker(state.stickers, rng);
-  const outfit = nextOutfit(state.outfits, sessions);
+  const outfit = nextOutfit(state.outfits, sessions, state.character);
   const streak = computeStreak(calendar, date);
   const move = nextMove(state.moves, streak);
   const background = nextBackground(state.backgrounds, sessions);

@@ -4,23 +4,26 @@
  * Parsing is strict about the file type but repairs bad values via storage validation.
  * @module backup
  */
-import { BACKUP, SCHEMA_VERSION } from './config.js';
+import { BACKUP, SCHEMA_VERSION, PROFILES } from './config.js';
 import { migrate, browserStorage } from './storage.js';
 import { dateKey } from './rewards.js';
 
 /** @typedef {import('./storage.js').State} State */
-/** @typedef {{ok: true, state: State} | {ok: false}} ParseResult */
+/** @typedef {{ok: true, state: State, states: State[], active: number} | {ok: false}} ParseResult */
 
 /**
- * Builds the backup file content.
- * @param {State} state Real state to save.
+ * Builds the backup file content with every child. `state` (the active child) is written as well,
+ * so older app versions can still read the file.
+ * @param {State[]} states Real states of all children.
  * @param {Date} now Export time.
+ * @param {number} [active] Index of the active child.
  * @returns {string} Pretty JSON text.
  */
-export function serializeBackup(state, now) {
+export function serializeBackup(states, now, active = 0) {
   const pad = (n) => String(n).padStart(2, '0');
   const local = `${dateKey(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  return JSON.stringify({ kind: BACKUP.kind, schema: SCHEMA_VERSION, exportedAt: local, state }, null, 1);
+  const state = states[active] || states[0];
+  return JSON.stringify({ kind: BACKUP.kind, schema: SCHEMA_VERSION, exportedAt: local, state, children: states, active }, null, 1);
 }
 
 /**
@@ -47,7 +50,10 @@ export function parseBackup(text) {
   }
   const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
   if (!isObj(data) || data.kind !== BACKUP.kind || !isObj(data.state)) return { ok: false };
-  return { ok: true, state: migrate(data.state) };
+  const list = Array.isArray(data.children) && data.children.length > 0 && data.children.every(isObj) ? data.children : [data.state];
+  const states = list.slice(0, PROFILES.maxChildren).map(migrate);
+  const active = Number.isInteger(data.active) && data.active >= 0 && data.active < states.length ? data.active : 0;
+  return { ok: true, state: states[active], states, active };
 }
 
 /**
@@ -75,8 +81,8 @@ export function lastBackupSessions(store = browserStorage()) {
 }
 
 /**
- * Remembers that the given state has been backed up.
- * @param {State} state Backed-up state.
+ * Remembers that the given progress has been backed up.
+ * @param {{sessions: number}} state Backed-up progress (session count of all children together).
  * @param {import('./storage.js').KeyValueStore} [store] Storage to write.
  * @returns {void}
  */
@@ -91,7 +97,7 @@ export function recordBackup(state, store = browserStorage()) {
 /**
  * True if enough new sessions happened since the last backup to remind the parents.
  * A lower count than at the last backup (progress reset) counts from zero.
- * @param {State} state Real state.
+ * @param {{sessions: number}} state Real progress (session count of all children together).
  * @param {number} lastSessions Session count at the last backup.
  * @returns {boolean}
  */
@@ -113,12 +119,13 @@ export function requestPersistentStorage() {
 /**
  * Hands the backup to the user: share sheet where files can be shared (iPad),
  * otherwise a normal download.
- * @param {State} state Real state.
+ * @param {State[]} states Real states of all children.
+ * @param {number} active Index of the active child.
  * @returns {Promise<boolean>} False if the user cancelled the share sheet.
  */
-export async function deliverBackup(state) {
+export async function deliverBackup(states, active) {
   const now = new Date();
-  return deliverFile(new Blob([serializeBackup(state, now)], { type: BACKUP.mime }), backupFileName(now));
+  return deliverFile(new Blob([serializeBackup(states, now, active)], { type: BACKUP.mime }), backupFileName(now));
 }
 
 /**

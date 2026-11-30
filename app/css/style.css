@@ -85,6 +85,22 @@ h1, h2, p { margin: 0; font-weight: normal; }
   padding: 6px 16px; font-size: 30px; background: var(--butter); border: 3px solid var(--tinte); border-radius: var(--wobble);
   box-shadow: var(--shadow); pointer-events: none; font-variant-numeric: tabular-nums; }
 .play-badge[hidden] { display: none; }
+.btn-switch-child { position: absolute; top: 12px; left: 16px; z-index: 2; display: flex; align-items: center; gap: 6px;
+  font-size: 40px; padding: 4px 16px; }
+.btn-switch-child .switch-arrows { font-size: 28px; opacity: 0.6; }
+.btn-switch-child[hidden] { display: none; }
+.profile-tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 28px; height: 100%; }
+.profile-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 220px; padding: 14px 10px; }
+.profile-dancer { width: 120px; height: 200px; }
+.profile-avatar { font-size: 56px; line-height: 1; }
+.profile-name { font-size: 30px; min-height: 1.2em; }
+.child-panel { display: flex; flex-direction: column; gap: 14px; max-width: 760px; width: 100%; margin: 0 auto 24px; }
+.child-chips-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.child-chips { display: flex; flex-wrap: wrap; gap: 12px; }
+.child-chip.active { background: var(--butter); }
+.avatar-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-btn { font-size: 30px; padding: 4px 10px; }
+.avatar-btn.selected { background: var(--butter); }
 .btn-parents.holding { animation: hold 3s linear forwards; }
 .start-backup { position: absolute; left: 16px; bottom: 12px; z-index: 2; display: flex; gap: 12px; }
 .start-backup .btn { font-size: 20px; display: inline-flex; align-items: center; box-shadow: none; }

@@ -9,6 +9,7 @@ import { drawDancer, drawOutfitPreview, SEQUIN_POINTS } from '../dancer.js';
 import { createIndex, strokeFlips, encodeStates, flipAll, resetStates } from '../sequins.js';
 import { makeScreen, textButton } from './base.js';
 import { sequinStatesOf } from './start.js';
+import { outfitsFor } from '../outfits.js';
 
 /** Grid lookup indices per sequin outfit (built once). */
 const INDICES = Object.fromEntries(Object.entries(SEQUIN_POINTS)
@@ -134,7 +135,7 @@ export function createDressScreen(ctx) {
     const state = ctx.getState();
     states = sequinStatesOf(state);
     clear(stage);
-    const dancer = /** @type {SVGSVGElement} */ (drawDancer({ wearing: state.wearing, sequinStates: states, cls: 'dress-dancer' }));
+    const dancer = /** @type {SVGSVGElement} */ (drawDancer({ wearing: state.wearing, sequinStates: states, cls: 'dress-dancer', character: state.character }));
     stage.append(dancer);
     dancerSvg = dancer;
     if (currentMove) dancer.classList.add(currentMove);
@@ -158,7 +159,7 @@ export function createDressScreen(ctx) {
       return;
     }
     OUTFIT_SLOTS.forEach((slot) => {
-      const items = OUTFITS.filter((o) => o.slot === slot && state.outfits.includes(o.id));
+      const items = outfitsFor(state.character).filter((o) => o.slot === slot && state.outfits.includes(o.id));
       if (items.length === 0) return;
       wardrobe.append(el('div', { cls: 'wardrobe-row' }, items.map((o) => {
         const worn = state.wearing.includes(o.id);

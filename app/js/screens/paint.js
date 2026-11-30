@@ -12,6 +12,7 @@ import { drawLineArt, lineMask, picturePaths } from '../paint/templates.js';
 import { deliverFile } from '../backup.js';
 import { dateKey } from '../rewards.js';
 import { loadPicture, savePicture } from '../paint/store.js';
+import { paintKey } from '../family.js';
 import { makeScreen, textButton } from './base.js';
 
 /** Colour wheel geometry (viewBox units): ring borders from the centre outwards. */
@@ -245,7 +246,7 @@ export function createPaintScreen(ctx) {
     window.clearTimeout(saveTimer);
     if (!picture) return;
     const id = picture;
-    savePicture(id, buf).then(() => { section.dataset.saved = id; });
+    savePicture(paintKey(ctx.family.activeId(), id), buf).then(() => { section.dataset.saved = id; });
   }
 
   /**
@@ -310,7 +311,7 @@ export function createPaintScreen(ctx) {
       select('color', current.color);
       g.clearRect(0, 0, W, H);
       const wanted = picture;
-      loadPicture(wanted).then((saved) => {
+      loadPicture(paintKey(ctx.family.activeId(), wanted)).then((saved) => {
         if (picture !== wanted) return;
         if (saved && saved.pig.length === buf.pig.length) {
           buf.pig.set(saved.pig);

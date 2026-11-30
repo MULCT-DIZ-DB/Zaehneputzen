@@ -97,7 +97,7 @@ export function createRewardScreen(ctx) {
       clear(party);
       clear(reveals);
       party.append(drawDancer({ wearing: state.wearing, sequinStates: sequinStatesOf(state),
-        cls: partyMove(state.moves, reward ? reward.move : null) }));
+        cls: partyMove(state.moves, reward ? reward.move : null), character: state.character }));
       replayClass(confetti, 'fall');
       gift.classList.remove('open');
       gift.hidden = !reward;

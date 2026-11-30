@@ -101,6 +101,10 @@ export function createStartScreen(ctx) {
       { id: 'btn-games-start', showLabel: true }),
   ]);
   const gamesBtn = /** @type {HTMLElement} */ (menu.querySelector('#btn-games-start'));
+  const switchEmoji = el('span', { cls: 'switch-avatar', attrs: { 'aria-hidden': 'true' } });
+  const switchBtn = el('button', { cls: 'btn btn-switch-child', id: 'btn-switch-child',
+    attrs: { type: 'button', 'aria-label': TEXT.switchChild }, on: { click: () => ctx.show('profiles') } },
+  [switchEmoji, el('span', { cls: 'switch-arrows', text: TEXT.switchChildIcon, attrs: { 'aria-hidden': 'true' } })]);
   const reminder = textButton(TEXT.backupReminder, () => {}, 'btn-small btn-reminder', 'btn-backup-reminder');
   onHoldRelease(reminder, UI.parentHoldMs, () => {
     saveBackup(ctx).then((saved) => { if (saved) reminder.hidden = true; });
@@ -118,7 +122,7 @@ export function createStartScreen(ctx) {
     if (outcome === 'ok') ctx.show('start');
   });
   section.append(gate.el);
-  body.append(parents, devBadge, el('div', { cls: 'start-backup' }, [reminder, restore, restoreInput]),
+  body.append(parents, switchBtn, devBadge, el('div', { cls: 'start-backup' }, [reminder, restore, restoreInput]),
     el('div', { cls: 'start-layout' }, [
       stage,
       el('div', { cls: 'start-panel' }, [greeting, el('p', { cls: 'subtitle', text: TEXT.ready }), streak, startBtn, menu]),
@@ -130,9 +134,11 @@ export function createStartScreen(ctx) {
     enter() {
       gate.el.hidden = true;
       const state = ctx.getState();
-      const saved = ctx.getSavedState();
-      restore.hidden = hasProgress(saved);
-      reminder.hidden = !needsBackup(saved, lastBackupSessions());
+      const children = ctx.family.children();
+      restore.hidden = children.some((c) => hasProgress(c.state));
+      reminder.hidden = !needsBackup({ sessions: ctx.family.totalSessions() }, lastBackupSessions());
+      switchBtn.hidden = children.length < 2;
+      switchEmoji.textContent = state.avatar;
       devBadge.hidden = !ctx.isDevMode();
       gamesBtn.hidden = !playOpen(ctx);
       /** @type {HTMLElement} */ (gamesBtn.querySelector('.btn-label')).textContent = playLabel(ctx);
@@ -140,7 +146,7 @@ export function createStartScreen(ctx) {
       const days = computeStreak(state.calendar, new Date());
       streak.textContent = days > 0 ? `★ ${days} ${TEXT.streak}` : '';
       clear(stage);
-      stage.append(drawDancer({ wearing: state.wearing, sequinStates: sequinStatesOf(state), cls: 'move-wiegen' }));
+      stage.append(drawDancer({ wearing: state.wearing, sequinStates: sequinStatesOf(state), cls: 'move-wiegen', character: state.character }));
     },
   };
 }

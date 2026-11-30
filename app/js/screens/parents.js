@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Hidden parent menu: name, brushing time, zone order, music, reset.
+ * Hidden parent menu: children, name, brushing time, zone order, music, reset.
  * @module screens/parents
  */
 import { TEXT, TIMER, BRUSH_PLANS, MAX_NAME_LENGTH, GAMES, AUDIO_MODES } from '../config.js';
@@ -9,6 +9,7 @@ import { defaultState } from '../storage.js';
 import { makeScreen, textButton } from './base.js';
 import { createDevPanel } from './devpanel.js';
 import { createBackupPanel } from './backuppanel.js';
+import { createChildPanel } from './childpanel.js';
 import { loadVersion, formatVersion } from '../version.js';
 
 /**
@@ -53,6 +54,7 @@ export function createParentsScreen(ctx) {
     playValue.textContent = playText(settings.playMinutes);
     ctx.setState({ ...state, name: name.value.trim().slice(0, MAX_NAME_LENGTH), settings });
     ctx.music.configure(settings);
+    children.refresh();
   }
 
   [name, total, order, music, volume, play, audio].forEach((c) => {
@@ -67,9 +69,10 @@ export function createParentsScreen(ctx) {
     ctx.setState({ ...fresh, name: ctx.getState().name, settings: ctx.getState().settings });
   }, 'btn-small btn-danger', 'btn-reset');
   const dev = createDevPanel(ctx);
-  const backup = createBackupPanel(ctx, () => { fillForm(); dev.refresh(); });
+  const children = createChildPanel(ctx, () => { fillForm(); dev.refresh(); });
+  const backup = createBackupPanel(ctx, () => { fillForm(); dev.refresh(); children.refresh(); });
   const close = textButton(TEXT.close, () => ctx.show('start'), 'btn-big', 'btn-parents-close');
-  body.append(el('form', { cls: 'parents-form', attrs: { autocomplete: 'off' }, on: { submit: (e) => e.preventDefault() } }, [
+  body.append(children.el, el('form', { cls: 'parents-form', attrs: { autocomplete: 'off' }, on: { submit: (e) => e.preventDefault() } }, [
     row(TEXT.nameLabel, name),
     row(TEXT.totalLabel, total, totalValue),
     row(TEXT.orderLabel, order),
@@ -101,6 +104,7 @@ export function createParentsScreen(ctx) {
     el: section,
     enter() {
       fillForm();
+      children.refresh();
       dev.refresh();
       backup.refresh();
     },

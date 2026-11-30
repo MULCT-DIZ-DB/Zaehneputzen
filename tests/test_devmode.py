@@ -67,7 +67,7 @@ def test_dev_mode_unlocks_everything_in_ui(app_page, base_url):
     assert page.locator(".sticker-slot.owned").count() == page.locator(".sticker-slot").count()
     page.click("#screen-album .btn-back")
     page.click("#btn-dress")
-    total_outfits = page.evaluate("import('./js/config.js').then(c => c.OUTFITS.length)")
+    total_outfits = page.evaluate("import('./js/outfits.js').then(o => o.outfitsFor('taenzerin').length)")
     assert page.locator(".wardrobe-item").count() == total_outfits
     total_moves = page.evaluate("import('./js/config.js').then(c => c.MOVES.length)")
     assert page.locator(".move-item").count() == total_moves

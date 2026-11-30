@@ -13,7 +13,7 @@ st.wearing = ['tutu']; st.calendar['2026-11-24'] = { morgens: true, abends: fals
 
 def test_backup_round_trip(js):
     res = js(PRE + """
-        const text = m.backup.serializeBackup(st, new Date(2026, 10, 24, 9));
+        const text = m.backup.serializeBackup([st], new Date(2026, 10, 24, 9));
         return [m.backup.parseBackup(text), JSON.parse(text)];
     """)
     parsed, raw = res

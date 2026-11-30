@@ -10,6 +10,26 @@ export const STORAGE_KEY = 'zahnputz-tanz';
 export const SCHEMA_VERSION = 1;
 export const MAX_NAME_LENGTH = 30;
 
+/**
+ * Several children on one device. The first child keeps the old storage key (old data stays),
+ * every further child is saved under `<STORAGE_KEY>-<id>`. Music, volume and sound mode are shared.
+ */
+export const PROFILES = Object.freeze({
+  familyKey: 'zahnputz-tanz-kinder',
+  firstId: 'k1',
+  maxChildren: 6,
+  shared: Object.freeze(['music', 'volume', 'audioMode']),
+});
+
+/** Characters a child can be: the ballerina or the boy dancer (same moves and rewards, own outfits). */
+export const CHARACTERS = Object.freeze([
+  { id: 'taenzerin', name: 'Tänzerin', emoji: '👧' },
+  { id: 'taenzer', name: 'Tänzer', emoji: '👦' },
+]);
+
+/** Pictures that mark each child's profile (the children cannot read their names yet). */
+export const AVATARS = Object.freeze(['🦄', '🦊', '🐻', '🐱', '🐶', '🦁', '🐼', '🐸', '🦋', '🚀', '⚽', '🌈']);
+
 /** Brushing timer settings (seconds). */
 export const TIMER = Object.freeze({
   defaultTotalSec: 120,
@@ -124,18 +144,29 @@ export const STICKERS = buildStickers();
 /** Dancer layers that can be dressed. One item per slot. */
 export const OUTFIT_SLOTS = Object.freeze(['kopf', 'haar', 'oberteil', 'rock', 'schuhe']);
 
-/** Outfit pieces in unlock order. */
+/**
+ * Outfit pieces in unlock order. `who`: the ballerina ('taenzerin'), the boy dancer ('taenzer') or both ('alle');
+ * each character unlocks only its own pieces, in this order. Slot 'rock' is the lower body (skirt or trousers).
+ */
 export const OUTFITS = Object.freeze([
-  { id: 'tutu', name: 'Tutu', slot: 'rock', color: 'rosa', glitter: false, sequin: false },
-  { id: 'haarschleife', name: 'Haarschleife', slot: 'haar', color: 'lavendel', glitter: false, sequin: false },
-  { id: 'pailletten-rock', name: 'Pailletten-Rock', slot: 'rock', color: 'lavendel', glitter: false, sequin: true,
+  { id: 'tutu', who: 'taenzerin', name: 'Tutu', slot: 'rock', color: 'rosa', glitter: false, sequin: false },
+  { id: 'haarschleife', who: 'taenzerin', name: 'Haarschleife', slot: 'haar', color: 'lavendel', glitter: false, sequin: false },
+  { id: 'pailletten-rock', who: 'taenzerin', name: 'Pailletten-Rock', slot: 'rock', color: 'lavendel', glitter: false, sequin: true,
     sequinFront: '#B9A8D0', sequinBack: '#D9D6DE' },
-  { id: 'ballettschuhe', name: 'Ballettschuhe', slot: 'schuhe', color: 'rosa', glitter: false, sequin: false },
-  { id: 'glitzer-krone', name: 'Glitzer-Krone', slot: 'kopf', color: 'gold', glitter: true, sequin: false },
-  { id: 'blumenkranz', name: 'Blumenkranz', slot: 'kopf', color: 'salbei', glitter: false, sequin: false },
-  { id: 'pailletten-top', name: 'Pailletten-Top', slot: 'oberteil', color: 'rosa', glitter: false, sequin: true,
+  { id: 'ballettschuhe', who: 'taenzerin', name: 'Ballettschuhe', slot: 'schuhe', color: 'rosa', glitter: false, sequin: false },
+  { id: 'kappe', who: 'taenzer', name: 'Kappe', slot: 'kopf', color: 'petrol', glitter: false, sequin: false },
+  { id: 'turnschuhe', who: 'taenzer', name: 'Turnschuhe', slot: 'schuhe', color: 'salbei', glitter: false, sequin: false },
+  { id: 'pailletten-jacke', who: 'taenzer', name: 'Pailletten-Jacke', slot: 'oberteil', color: 'petrol', glitter: false, sequin: true,
+    sequinFront: '#7FA7B5', sequinBack: '#D8B56A' },
+  { id: 'stirnband', who: 'taenzer', name: 'Stirnband', slot: 'haar', color: 'butter', glitter: false, sequin: false },
+  { id: 'glitzer-krone', who: 'alle', name: 'Glitzer-Krone', slot: 'kopf', color: 'gold', glitter: true, sequin: false },
+  { id: 'blumenkranz', who: 'taenzerin', name: 'Blumenkranz', slot: 'kopf', color: 'salbei', glitter: false, sequin: false },
+  { id: 'pailletten-top', who: 'taenzerin', name: 'Pailletten-Top', slot: 'oberteil', color: 'rosa', glitter: false, sequin: true,
     sequinFront: '#E8A9A0', sequinBack: '#D8B56A' },
-  { id: 'sternenrock', name: 'Sternenrock', slot: 'rock', color: 'petrol', glitter: false, sequin: false },
+  { id: 'sternenrock', who: 'taenzerin', name: 'Sternenrock', slot: 'rock', color: 'petrol', glitter: false, sequin: false },
+  { id: 'kapuzenpulli', who: 'taenzer', name: 'Kapuzenpulli', slot: 'oberteil', color: 'lavendel', glitter: false, sequin: false },
+  { id: 'sternenhose', who: 'taenzer', name: 'Sternenhose', slot: 'rock', color: 'petrol', glitter: false, sequin: false },
+  { id: 'tanzhose', who: 'taenzer', name: 'Tanzhose', slot: 'rock', color: 'lavendel', glitter: false, sequin: false },
 ]);
 
 /** Dance moves; the first one is owned from the start. */
@@ -159,7 +190,6 @@ export const BACKGROUNDS = Object.freeze([
   { id: 'regenbogenland', name: 'Regenbogenland' },
 ]);
 
-/** Mini games: play window after brushing. */
 /**
  * Pictograms for the child's text buttons (she cannot read yet), keyed by TEXT key.
  * Parent-only buttons stay plain text.
@@ -180,6 +210,7 @@ export const EMOJI = Object.freeze({
   resetSequins: '↩️',
 });
 
+/** Mini games: play time after brushing. */
 export const GAMES = Object.freeze({
   defaultMinutes: 5,
   minMinutes: 0,
@@ -431,6 +462,15 @@ export const DEV = Object.freeze({
 /** All user-visible text (German). */
 export const TEXT = Object.freeze({
   greeting: 'Hallo',
+  whoBrushes: 'Wer putzt? 🪥',
+  switchChild: 'Kind wechseln',
+  switchChildIcon: '⇄',
+  childrenTitle: 'Kinder',
+  childAdd: '+ Kind hinzufügen',
+  childRemove: 'Dieses Kind entfernen',
+  childRemoveConfirm: 'Dieses Kind und seinen ganzen Fortschritt löschen?',
+  characterLabel: 'Figur',
+  avatarLabel: 'Bild',
   ready: 'Bereit zum Zähneputzen?',
   start: 'Los geht’s!',
   album: 'Album',
