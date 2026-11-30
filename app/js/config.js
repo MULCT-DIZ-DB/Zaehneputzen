@@ -140,12 +140,12 @@ export const OUTFITS = Object.freeze([
 
 /** Dance moves; the first one is owned from the start. */
 export const MOVES = Object.freeze([
-  { id: 'wiegen', name: 'Wiegen', css: 'move-wiegen' },
-  { id: 'huepfer', name: 'Hüpfer', css: 'move-huepfer' },
-  { id: 'pirouette', name: 'Pirouette', css: 'move-pirouette' },
-  { id: 'arme-hoch', name: 'Arme hoch', css: 'move-arme-hoch' },
-  { id: 'welle', name: 'Welle', css: 'move-welle' },
-  { id: 'sternsprung', name: 'Sternsprung', css: 'move-sternsprung' },
+  { id: 'wiegen', emoji: '🌊', name: 'Wiegen', css: 'move-wiegen' },
+  { id: 'huepfer', emoji: '🐸', name: 'Hüpfer', css: 'move-huepfer' },
+  { id: 'pirouette', emoji: '🌀', name: 'Pirouette', css: 'move-pirouette' },
+  { id: 'arme-hoch', emoji: '🙌', name: 'Arme hoch', css: 'move-arme-hoch' },
+  { id: 'welle', emoji: '👋', name: 'Welle', css: 'move-welle' },
+  { id: 'sternsprung', emoji: '⭐', name: 'Sternsprung', css: 'move-sternsprung' },
 ]);
 
 /** Brushing backgrounds in unlock order; the first one is owned from the start. */
@@ -160,6 +160,26 @@ export const BACKGROUNDS = Object.freeze([
 ]);
 
 /** Mini games: play window after brushing. */
+/**
+ * Pictograms for the child's text buttons (she cannot read yet), keyed by TEXT key.
+ * Parent-only buttons stay plain text.
+ */
+export const EMOJI = Object.freeze({
+  start: '🪥',
+  next: '🏠',
+  playTime: '🎮',
+  toStart: '🏠',
+  pianoAgain: '🔁',
+  pianoOther: '🎵',
+  pianoFree: '🎹',
+  sugarStart: '▶️',
+  sugarAgain: '🔁',
+  paintYes: '🗑️',
+  paintNo: '✋',
+  flipAll: '✨',
+  resetSequins: '↩️',
+});
+
 export const GAMES = Object.freeze({
   defaultMinutes: 5,
   minMinutes: 0,
@@ -292,9 +312,9 @@ export const PIANO = Object.freeze({
   overshoot: 1.25,
   /** Tempo levels: langsam = each song's slow practice tempo; the others are a share of the real tempo. */
   tempos: [
-    { id: 'langsam', name: 'Langsam', factor: null },
-    { id: 'mittel', name: 'Mittel', factor: 0.85 },
-    { id: 'normal', name: 'Normal', factor: 1 },
+    { id: 'langsam', emoji: '🐢', name: 'Langsam', factor: null },
+    { id: 'mittel', emoji: '🐇', name: 'Mittel', factor: 0.85 },
+    { id: 'normal', emoji: '🐎', name: 'Normal', factor: 1 },
   ],
 });
 

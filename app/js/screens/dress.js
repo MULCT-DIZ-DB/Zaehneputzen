@@ -177,8 +177,9 @@ export function createDressScreen(ctx) {
   function movesRow(state) {
     const owned = MOVES.filter((m) => state.moves.includes(m.id));
     return el('div', { cls: 'moves-row' }, [el('h2', { cls: 'moves-title', text: TEXT.moves }), ...owned.map((m) => el('button', {
-      cls: `btn btn-small move-item${currentMove === m.css ? ' worn' : ''}`, text: m.name,
-      attrs: { type: 'button', 'data-move': m.id }, on: { click: () => playMove(m.css) } }))]);
+      cls: `btn btn-small move-item${currentMove === m.css ? ' worn' : ''}`,
+      attrs: { type: 'button', 'data-move': m.id, 'aria-label': m.name }, on: { click: () => playMove(m.css) } },
+    [el('span', { cls: 'btn-emoji', text: m.emoji, attrs: { 'aria-hidden': 'true' } }), el('span', { text: m.name })]))]);
   }
 
   /**

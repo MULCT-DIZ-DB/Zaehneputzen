@@ -17,6 +17,7 @@ const C2 = 72;
 /**
  * @typedef {Object} Song
  * @property {string} id
+ * @property {string} emoji Pictogram, so the child recognises the song without reading.
  * @property {string} name German title.
  * @property {number} bpm Slow practice tempo for small fingers (level 'langsam').
  * @property {number} originalBpm Usual tempo of the song (level 'normal'); a typical value - folk songs have no fixed tempo.
@@ -27,6 +28,7 @@ const C2 = 72;
 export const SONGS = Object.freeze([
   {
     id: 'entchen',
+    emoji: '🦆',
     name: 'Alle meine Entchen',
     bpm: 70,
     originalBpm: 110,
@@ -40,6 +42,7 @@ export const SONGS = Object.freeze([
   },
   {
     id: 'freude',
+    emoji: '🎉',
     name: 'Ode an die Freude',
     bpm: 66,
     originalBpm: 110,
@@ -52,6 +55,7 @@ export const SONGS = Object.freeze([
   },
   {
     id: 'weihnachtsmann',
+    emoji: '🎅',
     name: 'Morgen kommt der Weihnachtsmann',
     bpm: 72,
     originalBpm: 100,
@@ -66,6 +70,7 @@ export const SONGS = Object.freeze([
   },
   {
     id: 'haenschen',
+    emoji: '🎒',
     name: 'Hänschen klein',
     bpm: 76,
     originalBpm: 120,
@@ -79,6 +84,7 @@ export const SONGS = Object.freeze([
   },
   {
     id: 'bruderjakob',
+    emoji: '🔔',
     name: 'Bruder Jakob',
     bpm: 70,
     originalBpm: 100,
@@ -92,6 +98,7 @@ export const SONGS = Object.freeze([
   },
   {
     id: 'wiegenlied',
+    emoji: '🌙',
     name: 'Wiegenlied (Brahms)',
     // Beats here count eighth notes: 132 eighths/min = a calm lullaby at 66 quarters/min.
     bpm: 80,

@@ -38,13 +38,13 @@ export function createPianoGameScreen(ctx) {
     textButton(TEXT.pianoAgain, () => song && startSong(song), 'btn-big', 'btn-piano-again'),
     textButton(TEXT.pianoOther, () => showMenu(), 'btn-big', 'btn-piano-other'),
   ])]);
-  const tempoButtons = PIANO.tempos.map((t) => textButton(t.name, () => setTempo(t.id), 'btn-small tempo-btn'));
+  const tempoButtons = PIANO.tempos.map((t) => textButton(t.name, () => setTempo(t.id), 'btn-small tempo-btn', undefined, t.emoji));
   tempoButtons.forEach((b, i) => b.setAttribute('data-tempo', PIANO.tempos[i].id));
   const menu = el('div', { cls: 'piano-menu' }, [
     el('p', { cls: 'game-status', text: TEXT.pianoPick }),
     el('div', { cls: 'tempo-row' }, [el('span', { cls: 'tempo-label', text: TEXT.pianoTempoLabel }), ...tempoButtons]),
     el('div', { cls: 'song-list' }, [
-      ...SONGS.map((s) => textButton(s.name, () => startSong(s), 'song-btn')),
+      ...SONGS.map((s) => textButton(s.name, () => startSong(s), 'song-btn', undefined, s.emoji)),
       textButton(TEXT.pianoFree, () => startFree(), 'song-btn btn-free', 'btn-piano-free'),
     ]),
   ]);

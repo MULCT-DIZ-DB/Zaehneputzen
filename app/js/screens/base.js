@@ -3,7 +3,7 @@
  * Shared screen building blocks (DRY): section with optional header and back button.
  * @module screens/base
  */
-import { TEXT } from '../config.js';
+import { TEXT, EMOJI } from '../config.js';
 import { el } from '../dom.js';
 import { icon } from '../art.js';
 
@@ -67,15 +67,28 @@ export function iconButton(iconName, label, onTap, cls = '', { id, showLabel = f
 }
 
 /**
- * Big text button.
+ * Big text button, with a pictogram in front when one is given or the label is a child
+ * text from `EMOJI` (the child cannot read yet).
  * @param {string} label Text.
  * @param {() => void} onTap Tap handler.
  * @param {string} [cls] Extra classes.
  * @param {string} [id] Element id.
+ * @param {string} [emoji] Pictogram (default: looked up by label in `EMOJI`).
  * @returns {HTMLElement}
  */
-export function textButton(label, onTap, cls = '', id = undefined) {
-  return el('button', { cls: `btn ${cls}`.trim(), id, text: label, attrs: { type: 'button' }, on: { click: () => onTap() } });
+export function textButton(label, onTap, cls = '', id = undefined, emoji = emojiFor(label)) {
+  return el('button', { cls: `btn ${cls}`.trim(), id, attrs: { type: 'button', 'aria-label': label }, on: { click: () => onTap() } },
+    [emoji ? el('span', { cls: 'btn-emoji', text: emoji, attrs: { 'aria-hidden': 'true' } }) : null, el('span', { text: label })]);
+}
+
+/**
+ * Pictogram for a child button text (empty for parent texts).
+ * @param {string} label Button text.
+ * @returns {string}
+ */
+function emojiFor(label) {
+  const key = Object.keys(EMOJI).find((k) => TEXT[/** @type {keyof typeof TEXT} */ (k)] === label);
+  return key ? EMOJI[/** @type {keyof typeof EMOJI} */ (key)] : '';
 }
 
 /**
