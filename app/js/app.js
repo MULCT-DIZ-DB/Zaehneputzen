@@ -10,6 +10,7 @@ import { buildIconSprite } from './art.js';
 import { unlockAll, persistable, devStore, devModeActive, saveDevMode } from './devmode.js';
 import { Music } from './music.js';
 import { ScreenKeeper } from './wakelock.js';
+import { createPlayBadge } from './screens/playbadge.js';
 import { createStartScreen } from './screens/start.js';
 import { createCountdownScreen } from './screens/countdown.js';
 import { createBrushScreen } from './screens/brush.js';
@@ -67,9 +68,12 @@ function boot() {
   /** @type {import('./screens/base.js').Screen|null} */
   let current = null;
 
+  const getState = () => (devMode() ? unlockAll(state) : state);
+  const badge = createPlayBadge(getState, devMode);
+
   /** @type {import('./screens/base.js').AppContext} */
   const ctx = {
-    getState: () => (devMode() ? unlockAll(state) : state),
+    getState,
     setState: (next) => {
       state = devMode() ? persistable(state, next) : next;
       saveState(state);
@@ -85,13 +89,16 @@ function boot() {
       current = next;
       if (next.enter) next.enter(data);
       next.el.classList.add('active');
+      badge.update(name);
     },
+    refreshPlayBadge: () => badge.update(),
     fast,
     music,
     keeper: new ScreenKeeper(),
   };
 
   document.body.prepend(buildIconSprite());
+  document.body.append(badge.el);
   FACTORIES.forEach((make) => {
     const screen = make(ctx);
     screens.set(screen.name, screen);

@@ -96,6 +96,7 @@ export function createPianoGameScreen(ctx) {
     play.hidden = next === 'menu';
     result.hidden = next !== 'result';
     hitsText.hidden = next === 'free';
+    kit.setPlaying(next === 'song' || next === 'free'); // choosing a song costs no play time
   }
 
   /** Shows the song menu. @returns {void} */

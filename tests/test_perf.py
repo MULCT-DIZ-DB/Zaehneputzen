@@ -33,7 +33,7 @@ def test_frame_time_under_budget(chromium_page, base_url):
     """Brushing, dress-up, piano and sugar hunt each stay within the frame budget at 4× slower CPU."""
     page = chromium_page
     page.goto(f"{base_url}/index.html")
-    page.evaluate("localStorage.setItem('zahnputz-tanz', JSON.stringify({ playUntil: Date.now() + 600000 }))")
+    page.evaluate("localStorage.setItem('zahnputz-tanz', JSON.stringify({ playLeftMs: 600000 }))")
     cdp = page.context.new_cdp_session(page)
     results = {}
     for screen in ("brush", "dress", "piano", "sugar"):

@@ -11,7 +11,7 @@ import { drawMouth, drawToothSection, BRUSH_POSES, SPOTS_PER_JAW, icon } from '.
 import { drawBackground } from '../backgrounds.js';
 import { ZoneTimer, zoneWatcher } from '../timer.js';
 import { completeSession } from '../rewards.js';
-import { openPlayWindow } from '../playtime.js';
+import { grantPlayTime } from '../playtime.js';
 import { planSteps, stepLabel, jawAt, jawProgress } from '../kai.js';
 import { makeScreen, iconButton } from './base.js';
 
@@ -163,7 +163,7 @@ export function createBrushScreen(ctx) {
       return;
     }
     ctx.music.fanfare();
-    const brushed = openPlayWindow(ctx.getState(), Date.now()); // games open after every completed brushing
+    const brushed = grantPlayTime(ctx.getState()); // every completed brushing grants the play-time budget
     const result = completeSession(brushed, { date: new Date(), completed: true, rng: Math.random });
     ctx.setState(result.state);
     ctx.show('reward', result.reward);

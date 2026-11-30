@@ -16,7 +16,7 @@ const PRECACHE = [
   './js/songs.js', './js/paint/engine.js', './js/paint/templates.js', './js/paint/store.js',
   './js/screens/paintmenu.js', './js/screens/paint.js', './js/kai.js', './js/screens/mathgate.js', './js/playtime.js', './js/games/dancememory.js', './js/games/piano.js', './js/games/sugarhunt.js',
   './js/screens/gamekit.js', './js/screens/games.js', './js/screens/game-dance.js', './js/screens/game-piano.js',
-  './js/screens/game-sugar.js',
+  './js/screens/game-sugar.js', './js/screens/playbadge.js',
 ];
 
 /**

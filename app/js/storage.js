@@ -24,7 +24,7 @@ import {
  * @property {Object<string, DayEntry>} calendar Date key (YYYY-MM-DD) → day entry.
  * @property {string[]} backgrounds Unlocked brushing backgrounds.
  * @property {string} background Selected brushing background.
- * @property {number} playUntil Epoch ms until which the mini games are open (0 = closed).
+ * @property {number} playLeftMs Play time left for the mini games (granted after brushing, runs down only while playing).
  * @property {{danceBest: number, sugarBest: number}} gameStats Personal bests in the mini games.
  * @property {Settings} settings
  */
@@ -53,7 +53,7 @@ export function defaultState() {
     calendar: {},
     backgrounds: [BACKGROUNDS[0].id],
     background: BACKGROUNDS[0].id,
-    playUntil: 0,
+    playLeftMs: 0,
     gameStats: { danceBest: 0, sugarBest: 0 },
     settings: { ...DEFAULT_SETTINGS },
   };
@@ -226,7 +226,7 @@ export function validateState(raw) {
     calendar: cleanCalendar(r.calendar),
     backgrounds,
     background,
-    playUntil: typeof r.playUntil === 'number' && Number.isFinite(r.playUntil) && r.playUntil >= 0 ? r.playUntil : 0,
+    playLeftMs: clampNumber(r.playLeftMs, 0, GAMES.maxMinutes * 60000, 0),
     gameStats: cleanGameStats(r.gameStats),
     settings: cleanSettings(r.settings),
   };

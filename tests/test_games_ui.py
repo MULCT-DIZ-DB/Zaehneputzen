@@ -23,7 +23,7 @@ def open_hub(page):
     """Opens the games hub with play time already granted (that brushing grants it is tested separately)."""
     page.evaluate("""async () => {
         const c = await import('./js/config.js');
-        localStorage.setItem(c.STORAGE_KEY, JSON.stringify({ playUntil: Date.now() + c.DEFAULT_SETTINGS.playMinutes * 60000 }));
+        localStorage.setItem(c.STORAGE_KEY, JSON.stringify({ playLeftMs: c.DEFAULT_SETTINGS.playMinutes * 60000 }));
     }""")
     page.reload()
     page.wait_for_selector("#screen-start.active")
@@ -75,15 +75,48 @@ def test_zero_play_minutes_hides_games(app_page):
     assert not page.is_visible("#btn-games")
 
 
-def test_time_up_overlay(app_page):
+def badge(page):
+    """Text of the play-time badge in the corner ('' if hidden)."""
+    return page.inner_text("#play-badge") if page.is_visible("#play-badge") else ""
+
+
+def test_play_time_only_runs_while_playing(app_page):
+    """After brushing the remaining play time is always shown in the corner. It stands still while choosing a
+    game (hub, song menu) and only runs down while a game is played; then 'Spielzeit vorbei'."""
     page = app_page
-    open_hub(page)
-    page.clock.fast_forward(cfg(page, "DEFAULT_SETTINGS.playMinutes") * 60000 + 2000)  # jump, no per-second ticks
+    assert badge(page) == "", "no play time before brushing"
+    finish_brushing(page)
+    assert "5:00" in badge(page), "shown right after brushing"
+    page.click("#gift-box")
+    page.clock.run_for(1500)
+    page.click("#btn-reward-next")
+    assert "5:00" in badge(page), "also on the start screen"
+    page.click("#btn-games-start")
+    page.clock.fast_forward(10 * 60000)  # ten minutes in the game choice ...
     page.clock.run_for(1100)
-    assert page.is_visible("#screen-games .timeup-box")
-    page.click("#screen-games .btn-timeup")
+    assert "5:00" in badge(page), "... cost no play time"
+    page.click("#btn-game-piano")
+    page.clock.fast_forward(60000)  # choosing a song costs nothing either
+    page.clock.run_for(1100)
+    assert "5:00" in badge(page)
+    page.click("#btn-piano-free")
+    page.clock.run_for(3000)  # playing: the time runs (checked once per second)
+    played = badge(page).split()[-1]
+    assert played in ("4:57", "4:58"), played
+    page.click("#screen-game-piano .btn-back")
+    played = badge(page).split()[-1]
+    assert played == "4:57", "leaving books exactly the time played"
+    page.clock.run_for(3000)
+    assert badge(page).split()[-1] == played, "back in the game choice the time stops again"
+    page.click("#btn-game-piano")
+    page.click("#btn-piano-free")
+    page.clock.fast_forward(5 * 60000)
+    page.clock.run_for(1100)
+    assert page.is_visible("#screen-game-piano .timeup-box"), "time up while playing"
+    page.click("#screen-game-piano .btn-timeup")
     assert active_screen(page) == "screen-start"
-    assert not page.is_visible("#btn-games-start")
+    assert not page.is_visible("#btn-games-start") and badge(page) == ""
+    assert not page.console_errors, page.console_errors
 
 
 def test_dance_wrong_then_right(app_page):

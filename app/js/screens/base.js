@@ -17,6 +17,7 @@ import { icon } from '../art.js';
  * @property {() => boolean} isDevMode True while developer mode is on (entered once, then on for 1 hour, also across app restarts).
  * @property {(on: boolean) => void} setDevMode Switches developer mode.
  * @property {(name: string, data?: any) => void} show Switches the screen.
+ * @property {() => void} refreshPlayBadge Updates the play-time badge in the corner.
  * @property {boolean} fast Debug fast mode (`?schnell=1`).
  * @property {import('../music.js').Music} music Sound.
  * @property {import('../wakelock.js').ScreenKeeper} keeper Screen-on helper.

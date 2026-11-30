@@ -136,6 +136,7 @@ export function createDanceGameScreen(ctx) {
         kit.showTimeUp();
         return;
       }
+      kit.setPlaying(true);
       newRound();
     },
     leave() {

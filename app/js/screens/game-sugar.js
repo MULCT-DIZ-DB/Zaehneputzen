@@ -98,6 +98,7 @@ export function createSugarGameScreen(ctx) {
   /** Clears bugs and timers. @returns {void} */
   function stopRound() {
     running = false;
+    kit.setPlaying(false);
     timers.forEach((t) => window.clearTimeout(t));
     timers = [];
     [...bugs.keys()].forEach(removeBug);
@@ -117,6 +118,7 @@ export function createSugarGameScreen(ctx) {
     startBtn.hidden = true;
     result.hidden = true;
     running = true;
+    kit.setPlaying(true);
     startedAt = performance.now();
     bar.style.setProperty('--round', `${SUGAR.roundMs}ms`);
     replayClass(bar, 'running');

@@ -166,6 +166,10 @@ export const GAMES = Object.freeze({
   maxMinutes: 15,
   /** How often running games check the remaining play time (ms). */
   checkMs: 1000,
+  /** Screens that show the play-time badge in the corner. */
+  badgeScreens: Object.freeze(['start', 'reward', 'games', 'game-dance', 'game-piano', 'game-sugar']),
+  /** Pictogram in front of the remaining time (the child cannot read yet). */
+  badgeEmoji: '🎮',
 });
 
 /**
