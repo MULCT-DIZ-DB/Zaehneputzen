@@ -4,6 +4,7 @@
  * Real progress is never overwritten while the mode is active.
  * @module devmode
  */
+import { browserStorage } from './storage.js';
 import { DEV, STICKERS, OUTFITS, MOVES, BACKGROUNDS } from './config.js';
 
 /** @typedef {import('./storage.js').State} State */
@@ -49,6 +50,51 @@ export function unlockAll(state) {
     moves: MOVES.map((m) => m.id),
     backgrounds: BACKGROUNDS.map((b) => b.id),
   };
+}
+
+/**
+ * Storage for the developer-mode expiry: localStorage, so it is entered only once and stays on
+ * across app restarts until DEV.maxActiveMs (1 hour) has passed; memory if storage is blocked.
+ * @returns {import('./storage.js').KeyValueStore}
+ */
+export function devStore() {
+  return browserStorage();
+}
+
+/**
+ * True while developer mode is unlocked and not older than DEV.maxActiveMs.
+ * An expired or broken entry is removed.
+ * @param {import('./storage.js').KeyValueStore|null} store Storage.
+ * @param {number} nowMs Current time.
+ * @returns {boolean}
+ */
+export function devModeActive(store, nowMs) {
+  if (!store) return false;
+  try {
+    const until = Number(store.getItem(DEV.storeKey));
+    const active = Number.isFinite(until) && until > nowMs && until - nowMs <= DEV.maxActiveMs;
+    if (!active) store.removeItem(DEV.storeKey);
+    return active;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Switches developer mode on (for DEV.maxActiveMs from now) or off.
+ * @param {import('./storage.js').KeyValueStore|null} store Storage.
+ * @param {boolean} on New state.
+ * @param {number} nowMs Current time.
+ * @returns {void}
+ */
+export function saveDevMode(store, on, nowMs) {
+  if (!store) return;
+  try {
+    if (on) store.setItem(DEV.storeKey, String(nowMs + DEV.maxActiveMs));
+    else store.removeItem(DEV.storeKey);
+  } catch {
+    /* storage blocked – developer mode simply stays off */
+  }
 }
 
 /**

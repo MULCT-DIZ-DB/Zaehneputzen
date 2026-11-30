@@ -78,7 +78,38 @@ def test_dev_mode_unlocks_everything_in_ui(app_page, base_url):
     assert not page.console_errors, page.console_errors
     page.goto(f"{base_url}/index.html?schnell=1")
     page.wait_for_selector("#screen-start.active")
-    assert not page.is_visible("#dev-badge"), "dev mode ends on reload"
+    assert page.is_visible("#dev-badge"), "dev mode survives a reload"
+    other = page.context.new_page()
+    other.goto(f"{base_url}/index.html?schnell=1")
+    other.wait_for_selector("#screen-start.active")
+    assert other.is_visible("#dev-badge"), "entered once: also on after closing and reopening the app (within the hour)"
+    other.close()
+    page.clock.fast_forward("01:00:01")
+    page.goto(f"{base_url}/index.html?schnell=1")
+    page.wait_for_selector("#screen-start.active")
+    assert not page.is_visible("#dev-badge"), "dev mode ends after one hour at the latest"
+
+
+def test_dev_mode_session_expiry(js):
+    res = js("""
+        const store = m.storage.memoryStorage();
+        const hour = m.config.DEV.maxActiveMs;
+        const t0 = 1000000;
+        const out = [m.devmode.devModeActive(store, t0)];
+        m.devmode.saveDevMode(store, true, t0);
+        out.push(m.devmode.devModeActive(store, t0 + hour - 1), m.devmode.devModeActive(store, t0 + hour));
+        out.push(store.getItem(m.config.DEV.storeKey) === null);
+        m.devmode.saveDevMode(store, true, t0);
+        m.devmode.saveDevMode(store, false, t0);
+        out.push(m.devmode.devModeActive(store, t0));
+        store.setItem(m.config.DEV.storeKey, 'kaputt');
+        out.push(m.devmode.devModeActive(store, t0));
+        store.setItem(m.config.DEV.storeKey, String(t0 + 10 * hour));
+        out.push(m.devmode.devModeActive(store, t0), m.devmode.devModeActive(null, t0));
+        return out;
+    """)
+    assert res == [False, True, False, True, False, False, False, False], \
+        "off at start, on for under an hour, expired entry removed, off again, broken or too-far entries rejected"
 
 
 def test_wrong_answer_then_on_and_off(app_page):

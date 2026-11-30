@@ -5,8 +5,9 @@
  */
 import { loadState, saveState } from './storage.js';
 import { requestPersistentStorage } from './backup.js';
+import { blockPinchZoom } from './nozoom.js';
 import { buildIconSprite } from './art.js';
-import { unlockAll, persistable } from './devmode.js';
+import { unlockAll, persistable, devStore, devModeActive, saveDevMode } from './devmode.js';
 import { Music } from './music.js';
 import { ScreenKeeper } from './wakelock.js';
 import { createStartScreen } from './screens/start.js';
@@ -56,7 +57,9 @@ function boot() {
   if (!root) return;
   const fast = new URLSearchParams(location.search).has(FAST_PARAM);
   let state = loadState();
-  let devMode = false;
+  const devStorage = devStore();
+  /** Developer mode: entered once, then on for DEV.maxActiveMs (1 hour), also across app restarts. @returns {boolean} */
+  const devMode = () => devModeActive(devStorage, Date.now());
   const music = new Music();
   music.configure(state.settings);
   /** @type {Map<string, import('./screens/base.js').Screen>} */
@@ -66,14 +69,14 @@ function boot() {
 
   /** @type {import('./screens/base.js').AppContext} */
   const ctx = {
-    getState: () => (devMode ? unlockAll(state) : state),
+    getState: () => (devMode() ? unlockAll(state) : state),
     setState: (next) => {
-      state = devMode ? persistable(state, next) : next;
+      state = devMode() ? persistable(state, next) : next;
       saveState(state);
     },
     getSavedState: () => state,
-    isDevMode: () => devMode,
-    setDevMode: (on) => { devMode = on; },
+    isDevMode: devMode,
+    setDevMode: (on) => { saveDevMode(devStorage, on, Date.now()); },
     show: (name, data) => {
       const next = screens.get(name);
       if (!next) throw new Error(`Unbekannter Bildschirm: ${name}`);
@@ -97,6 +100,7 @@ function boot() {
   ctx.show('start');
   registerServiceWorker(fast);
   requestPersistentStorage();
+  blockPinchZoom();
 }
 
 boot();

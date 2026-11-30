@@ -394,6 +394,10 @@ export const BACKUP = Object.freeze({
 export const DEV = Object.freeze({
   minFactor: 2,
   maxFactor: 9,
+  /** localStorage key with the expiry time: entered once, stays on across restarts until the hour is over. */
+  storeKey: 'zahnputz-tanz-entwickler',
+  /** Developer mode switches itself off at the latest after this time. */
+  maxActiveMs: 60 * 60 * 1000,
 });
 
 /** All user-visible text (German). */
