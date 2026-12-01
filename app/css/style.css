@@ -17,6 +17,9 @@
 }
 
 * { box-sizing: border-box; }
+/* No double-tap zoom anywhere (iOS does not inherit this from body); elements below may set 'none'. */
+*, *::before, *::after { touch-action: manipulation; }
+
 html, body {
   margin: 0; height: 100%; overflow: hidden; color: var(--tinte); font-family: var(--font);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;

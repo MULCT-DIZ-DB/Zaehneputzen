@@ -5,7 +5,7 @@
  */
 import { createFamily } from './family.js';
 import { requestPersistentStorage } from './backup.js';
-import { blockPinchZoom } from './nozoom.js';
+import { blockPinchZoom, blockDoubleTapZoom } from './nozoom.js';
 import { buildIconSprite } from './art.js';
 import { unlockAll, persistable, devStore, devModeActive, saveDevMode } from './devmode.js';
 import { Music } from './music.js';
@@ -109,6 +109,7 @@ function boot() {
   registerServiceWorker(fast);
   requestPersistentStorage();
   blockPinchZoom();
+  blockDoubleTapZoom();
 }
 
 boot();

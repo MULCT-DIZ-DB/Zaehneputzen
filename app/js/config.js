@@ -210,6 +210,9 @@ export const EMOJI = Object.freeze({
   resetSequins: '↩️',
 });
 
+/** Double-tap zoom guard (iPad): a second tap within this time that barely moved counts as a zoom tap. */
+export const NOZOOM = Object.freeze({ doubleTapMs: 350, maxMovePx: 12 });
+
 /** Mini games: play time after brushing. */
 export const GAMES = Object.freeze({
   defaultMinutes: 5,
